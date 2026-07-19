@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+
+# Data (too large for git)
+data/cache/
+data/processed/
+
+# Checkpoints (track only configs, not weights)
+checkpoints/*.pt
+checkpoints/*.safetensors
+
+# Logs
+logs/
+wandb/
+runs/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/
+
+# stray notebooks
+*.pynb

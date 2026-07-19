@@ -1,0 +1,26 @@
+# Core ML
+torch>=2.2.0
+numpy>=1.26.0
+
+# Config management
+pyyaml>=6.0
+dataclasses-json>=0.6.0
+
+# Data & tokenization
+datasets>=2.18.0        # HuggingFace datasets (free data access)
+regex>=2023.12.25       # Fast regex for BPE tokenizer
+tqdm>=4.66.0            # Progress bars
+
+# Experiment tracking (all free tiers)
+wandb>=0.17.0           # Optional: weights & biases free tier
+tensorboard>=2.16.0     # Local experiment tracking
+
+# Code quality
+black>=24.0.0
+pytest>=8.0.0
+pytest-cov>=5.0.0
+
+# Utilities
+rich>=13.7.0            # Pretty terminal output
+typer>=0.12.0           # Clean CLI
+safetensors>=0.4.0      # Safe model serialization (better than .pt)

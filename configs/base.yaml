@@ -1,0 +1,56 @@
+# ============================================================
+# SLM Base Config — "nano" model (~7M params, laptop-friendly)
+# ============================================================
+
+model:
+  vocab_size: 8000          # BPE vocabulary size
+  context_length: 512       # max sequence length (tokens)
+  d_model: 256              # embedding / hidden dimension
+  n_layers: 6               # transformer blocks
+  n_heads: 8                # attention heads
+  n_kv_heads: 2             # GQA key-value heads (n_heads / n_kv_heads = 4 groups)
+  ffn_hidden_mult: 2.667    # SwiGLU hidden = d_model * mult → rounded to 64x
+  dropout: 0.0              # 0 is fine for small models
+  rms_norm_eps: 1.0e-5
+  rope_theta: 10000.0       # RoPE frequency base
+
+tokenizer:
+  vocab_size: 8000
+  special_tokens:
+    pad: "<pad>"
+    unk: "<unk>"
+    bos: "<bos>"
+    eos: "<eos>"
+
+data:
+  dataset: "wikitext"       # start small; swap to openwebtext later
+  dataset_config: "wikitext-103-raw-v1"
+  train_split: "train"
+  val_split: "validation"
+  cache_dir: "./data/cache"
+
+training:
+  batch_size: 32            # fits in ~4GB RAM on CPU, increase for GPU
+  gradient_accumulation: 4  # effective batch = 32 * 4 = 128
+  max_steps: 10000
+  eval_interval: 500
+  save_interval: 1000
+  learning_rate: 3.0e-4
+  min_lr: 3.0e-5            # cosine decay floor
+  warmup_steps: 500
+  weight_decay: 0.1
+  grad_clip: 1.0
+  optimizer: "adamw"
+  betas: [0.9, 0.95]
+  eps: 1.0e-8
+
+paths:
+  tokenizer_path: "./checkpoints/tokenizer.json"
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./logs"
+
+experiment:
+  name: "slm-nano-v1"
+  seed: 42
+  use_wandb: false          # flip to true once you set up wandb
+  use_amp: false            # mixed precision — enable if you have a GPU
