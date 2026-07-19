@@ -55,4 +55,6 @@ experiment:
   name: "slm-medium-v1"
   seed: 42
   use_wandb: false
-  use_amp: false            # CPU-only: fp32 (no CUDA autocast)
+  use_amp: true             # mixed precision on Kaggle GPUs; Trainer only
+                            # activates autocast on CUDA, so local CPU runs
+                            # stay fp32 regardless
