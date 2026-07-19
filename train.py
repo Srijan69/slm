@@ -86,7 +86,7 @@ def ensure_bins(
             print(f"[Preprocess] Reusing {bin_path}")
         else:
             n = tokenize_file(str(txt), str(bin_path), tok)
-            print(f"[Preprocess] {txt.name} → {bin_path.name}: {n:,} tokens")
+            print(f"[Preprocess] {txt.name} -> {bin_path.name}: {n:,} tokens")
         bins.append(bin_path)
     return bins[0], bins[1]
 

@@ -84,4 +84,4 @@ if __name__ == "__main__":
     print(f"RMSNorm input  mean: {x.mean().item():.4f}  std: {x.std().item():.4f}")
     print(f"RMSNorm output mean: {normed.mean().item():.4f}  std: {normed.std().item():.4f}")
     print(f"SwiGLU output shape: {out.shape}")
-    print("FFN + RMSNorm: OK ✓")
+    print("FFN + RMSNorm: OK")

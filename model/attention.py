@@ -140,4 +140,4 @@ if __name__ == "__main__":
     out, kv = attn(x, freqs, mask)
     print(f"Input : {x.shape}")
     print(f"Output: {out.shape}")
-    print("GQA: OK ✓")
+    print("GQA: OK")

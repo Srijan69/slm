@@ -96,4 +96,4 @@ if __name__ == "__main__":
     print(f"Input  shape : {q.shape}")
     print(f"Output shape : {q_rot.shape}")
     print(f"Rotation changes values: {not torch.allclose(q, q_rot)}")
-    print("RoPE: OK ✓")
+    print("RoPE: OK")

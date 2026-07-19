@@ -81,5 +81,5 @@ if __name__ == "__main__":
 
     tok = BPETokenizer.load(args.tokenizer)
     n = tokenize_file(args.input, args.output, tok, verbose=True)
-    print(f"[Preprocess] {args.input} → {args.output}: {n:,} tokens "
+    print(f"[Preprocess] {args.input} -> {args.output}: {n:,} tokens "
           f"({2 * n / 1e6:.1f} MB)")

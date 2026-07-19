@@ -145,7 +145,7 @@ class Trainer:
             "scaler":        self.scaler.state_dict(),
             "best_val_loss": self.best_val_loss,
         }, path)
-        print(f"[Trainer] Saved checkpoint → {path}")
+        print(f"[Trainer] Saved checkpoint -> {path}")
 
     def load_checkpoint(self, path: str):
         """Restore model, optimizer, scaler, and step counter to resume."""

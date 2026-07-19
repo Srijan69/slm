@@ -164,4 +164,4 @@ if __name__ == "__main__":
     print(f"Input  shape : {tokens.shape}")
     print(f"Output shape : {logits.shape}")
     print(f"Parameters   : {model.count_parameters():,}")
-    print("SLM forward: OK ✓")
+    print("SLM forward: OK")

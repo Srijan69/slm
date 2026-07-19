@@ -20,9 +20,11 @@ from tqdm import tqdm
 
 
 DATASET_OPTIONS = {
-    "wikitext-tiny":  ("wikitext", "wikitext-2-raw-v1"),
-    "wikitext":       ("wikitext", "wikitext-103-raw-v1"),
-    "openwebtext":    ("openwebtext", None),     # ~40GB, use a subset
+    # Fully-qualified namespace/name repo ids — newer huggingface_hub rejects
+    # legacy canonical names ("wikitext") with HfUriError.
+    "wikitext-tiny":  ("Salesforce/wikitext", "wikitext-2-raw-v1"),
+    "wikitext":       ("Salesforce/wikitext", "wikitext-103-raw-v1"),
+    "openwebtext":    ("Skylion007/openwebtext", None),     # ~40GB, use a subset
 }
 
 
@@ -51,7 +53,7 @@ def download_and_save(
             split = split.select(range(min(max_train_samples, len(split))))
 
         out_path = Path(output_dir) / f"{split_name}.txt"
-        print(f"[Data] Writing {split_name} ({len(split)} examples) → {out_path}")
+        print(f"[Data] Writing {split_name} ({len(split)} examples) -> {out_path}")
 
         with open(out_path, "w", encoding="utf-8") as f:
             for example in tqdm(split, desc=split_name):

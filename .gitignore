@@ -9,9 +9,8 @@ __pycache__/
 data/cache/
 data/processed/
 
-# Checkpoints (track only configs, not weights)
-checkpoints/*.pt
-checkpoints/*.safetensors
+# Checkpoints (weights + run artifacts are reproducible from train.py; don't track)
+checkpoints/
 
 # Logs
 logs/
