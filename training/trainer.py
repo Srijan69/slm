@@ -6,7 +6,7 @@ Training loop for the SLM. Handles:
   - Gradient accumulation (simulate larger batches on limited hardware)
   - Gradient clipping (stability)
   - Periodic evaluation + checkpointing
-  - Optional W&B logging
+  - TensorBoard logging (loss / LR / grad-norm / tokens-per-sec)
 """
 
 import os
@@ -15,6 +15,7 @@ import time
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
+from torch.utils.tensorboard import SummaryWriter
 from pathlib import Path
 from typing import Optional
 
@@ -68,6 +69,11 @@ class Trainer:
 
         self.ckpt_dir = Path(cfg.checkpoint_dir)
         self.ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+        # ── TensorBoard writer ─────────────────────────────────
+        # Scalars: train/loss, train/lr, train/grad_norm,
+        # train/tokens_per_sec, val/loss. View: tensorboard --logdir <log_dir>
+        self.writer = SummaryWriter(log_dir=cfg.log_dir)
 
     # ── LR Schedule: linear warmup → cosine decay ─────────────
     def _get_lr(self) -> float:
@@ -168,11 +174,14 @@ class Trainer:
         t0 = time.time()
 
         data_iter = iter(self.train_loader)
+        t_step = time.time()   # per-step wall clock for tokens/sec
 
         while self.step < t.max_steps:
-            self._set_lr(self._get_lr())
+            lr = self._get_lr()
+            self._set_lr(lr)
 
             # Gradient accumulation: accumulate over N mini-batches
+            step_tokens = 0
             for _ in range(t.gradient_accumulation):
                 try:
                     batch = next(data_iter)
@@ -182,10 +191,13 @@ class Trainer:
 
                 accum_loss += self._train_step(batch)
                 accum_steps += 1
+                step_tokens += batch.size(0) * (batch.size(1) - 1)
 
             # Clip gradients, then optimizer step
             self.scaler.unscale_(self.optimizer)
-            torch.nn.utils.clip_grad_norm_(self.model.parameters(), t.grad_clip)
+            grad_norm = torch.nn.utils.clip_grad_norm_(
+                self.model.parameters(), t.grad_clip
+            )
             self.scaler.step(self.optimizer)
             self.scaler.update()
             self.optimizer.zero_grad(set_to_none=True)
@@ -193,6 +205,12 @@ class Trainer:
             self.step += 1
             avg_loss = accum_loss / accum_steps
             accum_loss, accum_steps = 0.0, 0
+
+            tok_per_sec = step_tokens / max(time.time() - t_step, 1e-9)
+            self.writer.add_scalar("train/loss", avg_loss, self.step)
+            self.writer.add_scalar("train/lr", lr, self.step)
+            self.writer.add_scalar("train/grad_norm", grad_norm.item(), self.step)
+            self.writer.add_scalar("train/tokens_per_sec", tok_per_sec, self.step)
 
             # ── Logging ───────────────────────────────────────
             if self.step % 50 == 0:
@@ -208,6 +226,7 @@ class Trainer:
             if self.step % t.eval_interval == 0:
                 val_loss = self._eval()
                 print(f"  [EVAL] step {self.step} | val_loss {val_loss:.4f}")
+                self.writer.add_scalar("val/loss", val_loss, self.step)
                 if val_loss < self.best_val_loss:
                     self.best_val_loss = val_loss
                     self._save("best")
@@ -216,4 +235,9 @@ class Trainer:
             if self.step % t.save_interval == 0:
                 self._save(f"step{self.step}")
 
+            # Restart the throughput clock here so eval/checkpoint time
+            # doesn't deflate the next step's tokens_per_sec.
+            t_step = time.time()
+
+        self.writer.close()
         print(f"\n[Trainer] Training complete. Best val_loss: {self.best_val_loss:.4f}")

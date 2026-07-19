@@ -2,7 +2,7 @@
 
 A decoder-only Transformer built **from scratch**, targeting **~300M parameters**, trained **100% locally**. Same architecture family as LLaMA / Mistral / Claude. The goal is not to match a frontier model's *capability* (impossible at this scale) but to reproduce its *methodology* — the full pretrain → SFT → preference-optimization → Constitutional-AI recipe — at tiny scale.
 
-> **Status:** Architecture, tokenizer, and the full training pipeline (`train.py`) complete — 50 tests green. 300M verified locally: 298.6M params, one fwd+bwd+AdamW step peaks at **5.66 GB RAM** (fits in 15.7 GB), ~50 tok/s on CPU. Single-batch overfit sanity passes. wikitext-tiny smoke run passes end-to-end (100 steps, loss 7.6 → 6.44). Kaggle kernel wrapper ready; awaiting API token for first GPU run.
+> **Status:** Phase 3 (data + end-to-end training) complete — 51 tests green. 300M verified locally: 298.6M params, one fwd+bwd+AdamW step peaks at **5.66 GB RAM** (fits in 15.7 GB), ~50 tok/s on CPU. Single-batch overfit sanity passes. wikitext-tiny smoke run passes end-to-end (100 steps, loss 7.6 → 6.44). TensorBoard logging of loss / LR / grad-norm / tokens-per-sec wired into the trainer. Kaggle kernel wrapper ready; awaiting API token for first GPU run.
 
 ---
 
@@ -103,8 +103,8 @@ slm/
 │   └── slm_pretrain.py        # Kernel entry: clone → deps → restore → train  ✓
 ├── scripts/
 │   └── verify_300m.py         # 300M fwd/bwd RAM + tok/s verification         ✓
-├── tests/                     # 50 tests: tokenizer, model, trainer,
-│                              #   preprocess, pipeline, overfit, kaggle       ✓
+├── tests/                     # 51 tests: tokenizer, model, trainer,
+│                              #   preprocess, pipeline, overfit, kaggle, TB   ✓
 ├── train.py                   # End-to-end entry script (idempotent stages)   ✓
 └── requirements.txt                                                            ✓
 ```
@@ -152,14 +152,14 @@ python -m model.transformer      # prints param count + shape test
 - [x] Verify a single 300M forward/backward pass runs locally: **298.6M params, peak 5.66 GB RAM, ~50 tok/s** (`python -m scripts.verify_300m`)
 - [x] Sanity: overfit one tiny batch to ~0 loss (pinned as `tests/test_overfit.py`)
 
-### Phase 3 — Data + end-to-end training ⟳ **← current**
+### Phase 3 — Data + end-to-end training ✓ (done)
 - [x] Write `train.py`: config → download → train tokenizer → tokenize (`data/preprocess.py`) → dataloaders → `Trainer.train()` — every stage idempotent/resumable
 - [x] Write `data/preprocess.py` (tokenize corpus → raw uint16 `.bin`, memmap-loaded by `BinTokenDataset`)
 - [x] Offline end-to-end pipeline test (micro model, `tests/test_train_pipeline.py`: artifacts created, reused, resumable)
 - [x] Smoke-test on `wikitext-tiny` (~10MB), ~100 steps, confirm loss decreases — passed (loss 7.6 → 6.44 in 100 CPU steps, `configs/smoke.yaml`)
-- [ ] Add TensorBoard (local) logging of loss / LR / grad-norm / tokens-per-sec
+- [x] Add TensorBoard (local) logging of loss / LR / grad-norm / tokens-per-sec (`SummaryWriter` → `cfg.log_dir`, one point per optimizer step + `val/loss` per eval; pinned by `tests/test_tensorboard_logging.py`)
 
-### Phase 3.5 — Kaggle GPU pretraining ⟳
+### Phase 3.5 — Kaggle GPU pretraining ⟳ **← current**
 - [x] Git init + `.gitignore` + first GitHub push → https://github.com/Srijan69/slm (Kaggle kernel clones the repo)
 - [x] Kernel wrapper (`kaggle/`): `kernel-metadata.json` (GPU + internet, private) + `slm_pretrain.py` — clones the public repo, installs only the deps Kaggle lacks (never `pip install -r requirements.txt`: the torch pin would clobber Kaggle's CUDA build), restores a prior session's output (corpus/.bin/tokenizer/checkpoints) from `/kaggle/input`, auto-resumes from the highest-step checkpoint. Pinned by `tests/test_kaggle_kernel.py`.
 - [ ] Kaggle API token: kaggle.com → Settings → API → *Create New Token* → save as `C:\Users\kommi\.kaggle\kaggle.json`; confirm username in `kaggle/kernel-metadata.json` `id`, then `kaggle kernels push -p kaggle`
