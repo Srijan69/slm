@@ -2,7 +2,7 @@
 
 A decoder-only Transformer built **from scratch**, targeting **~300M parameters**, trained **100% locally**. Same architecture family as LLaMA / Mistral / Claude. The goal is not to match a frontier model's *capability* (impossible at this scale) but to reproduce its *methodology* — the full pretrain → SFT → preference-optimization → Constitutional-AI recipe — at tiny scale.
 
-> **Status:** Phase 3 (data + end-to-end training) complete — 51 tests green. 300M verified locally: 298.6M params, one fwd+bwd+AdamW step peaks at **5.66 GB RAM** (fits in 15.7 GB), ~50 tok/s on CPU. Single-batch overfit sanity passes. wikitext-tiny smoke run passes end-to-end (100 steps, loss 7.6 → 6.44). TensorBoard logging of loss / LR / grad-norm / tokens-per-sec wired into the trainer. Kaggle kernel wrapper ready; awaiting API token for first GPU run.
+> **Status:** Phase 3.5 (Kaggle GPU pretraining) in progress — 51 tests green. 300M verified locally: 298.6M params, one fwd+bwd+AdamW step peaks at **5.66 GB RAM** (fits in 15.7 GB), ~50 tok/s on CPU. Single-batch overfit sanity passes. wikitext-tiny smoke run passes end-to-end (100 steps, loss 7.6 → 6.44). TensorBoard logging wired into the trainer. **Kernel v1 pushed to Kaggle and running** (`kommidisaisrijan/slm-pretrain`).
 
 ---
 
@@ -162,8 +162,8 @@ python -m model.transformer      # prints param count + shape test
 ### Phase 3.5 — Kaggle GPU pretraining ⟳ **← current**
 - [x] Git init + `.gitignore` + first GitHub push → https://github.com/Srijan69/slm (Kaggle kernel clones the repo)
 - [x] Kernel wrapper (`kaggle/`): `kernel-metadata.json` (GPU + internet, private) + `slm_pretrain.py` — clones the public repo, installs only the deps Kaggle lacks (never `pip install -r requirements.txt`: the torch pin would clobber Kaggle's CUDA build), restores a prior session's output (corpus/.bin/tokenizer/checkpoints) from `/kaggle/input`, auto-resumes from the highest-step checkpoint. Pinned by `tests/test_kaggle_kernel.py`.
-- [ ] Kaggle API token: kaggle.com → Settings → API → *Create New Token* → save as `C:\Users\kommi\.kaggle\kaggle.json`; confirm username in `kaggle/kernel-metadata.json` `id`, then `kaggle kernels push -p kaggle`
-- [ ] First GPU run on `wikitext` (wikitext-103); verify checkpoints save + resume across 12h session cap (attach previous kernel output as a data source)
+- [x] Kaggle API token + CLI auth: new fine-grained `KGAT_…` tokens are **Bearer-only** — they 401 under the CLI's default basic auth (`kaggle.json`). Working path: set the `KAGGLE_API_TOKEN` env var (the bundled `kagglesdk` client sends it as a Bearer header before falling back to basic auth). Username `kommidisaisrijan` set in `kernel-metadata.json` `id`; pushed with `kaggle kernels push -p kaggle`
+- [ ] First GPU run on `wikitext` — kernel v1 pushed + RUNNING ⟳ (https://www.kaggle.com/code/kommidisaisrijan/slm-pretrain); verify checkpoints save + resume across 12h session cap (attach previous kernel output as a data source)
 - [ ] Real pretraining run to convergence (30h/week budget; pull checkpoints down for local inference)
 
 ### Phase 4 — Generation + evaluation ☐
